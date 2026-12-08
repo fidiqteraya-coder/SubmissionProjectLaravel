@@ -1,22 +1,30 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\JurusanController;
-use App\Http\Controllers\MatakuliahController;
-// Route Data Jurusan
-Route::get('/jurusan', [JurusanController::class, 'index'])
-    ->name('jurusan.index');
+use App\Http\Controllers\PeminjamanController;
 
-Route::get('/jurusan/create', [JurusanController::class, 'create'])
-    ->name('jurusan.create');
+// Halaman utama
+Route::get('/', function () {
+    return view('welcome');
+});
 
-Route::post('/jurusan', [JurusanController::class, 'store'])
-    ->name('jurusan.store');
+// Route JOIN menggunakan PeminjamanController
+Route::controller(PeminjamanController::class)->group(function () {
 
-Route::get('/jurusan/{id}/edit', [JurusanController::class, 'edit'])
-    ->name('jurusan.edit');
+    // 1. INNER JOIN
+    Route::get('/inner', 'inner')->name('join.inner');
 
-Route::put('/jurusan/{id}', [JurusanController::class, 'update'])
-    ->name('jurusan.update');
+    // 2. LEFT JOIN
+    Route::get('/left', 'left')->name('join.left');
 
-Route::get('/jurusan/{id}', [JurusanController::class, 'show']);
+    // 3. RELASI ELOQUENT
+    Route::get('/relasi', 'relasi')->name('join.relasi');
+
+    // 4. HAS
+    Route::get('/aktif', 'aktif')->name('join.aktif');
+
+    // 5. WITHCOUNT
+    Route::get('/jumlah', 'jumlah')->name('join.jumlah');
+
+});
