@@ -1,15 +1,30 @@
-public function up(): void
-{
-    Schema::table('jurusans', function (Blueprint $table) {
-        $table->string('jenjang', 20)->nullable();
-        $table->string('akreditasi', 10)->nullable();
-        $table->text('keterangan')->nullable();
-    });
-}
+<?php
 
-public function down(): void
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
 {
-    Schema::table('jurusans', function (Blueprint $table) {
-        $table->dropColumn(['jenjang', 'akreditasi', 'keterangan']);
-    });
-}
+    public function up(): void
+    {
+        Schema::table('jurusans', function (Blueprint $table) {
+            if (!Schema::hasColumn('jurusans', 'jenjang')) {
+                $table->string('jenjang', 20)->nullable();
+            }
+            if (!Schema::hasColumn('jurusans', 'akreditasi')) {
+                $table->string('akreditasi', 10)->nullable();
+            }
+            if (!Schema::hasColumn('jurusans', 'keterangan')) {
+                $table->text('keterangan')->nullable();
+            }
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('jurusans', function (Blueprint $table) {
+            $table->dropColumn(['jenjang', 'akreditasi', 'keterangan']);
+        });
+    }
+};
