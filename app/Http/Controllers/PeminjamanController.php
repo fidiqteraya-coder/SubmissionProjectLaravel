@@ -4,73 +4,63 @@ namespace App\Http\Controllers;
 
 use App\Models\Anggota;
 use App\Models\Peminjaman;
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 class PeminjamanController extends Controller
 {
-    // 1. INNER JOIN
-    public function inner()
-    {
-        $data = Peminjaman::join(
-            'anggota',
-            'anggota.id',
-            '=',
-            'peminjaman.anggota_id'
-        )
-        ->join(
-            'buku',
-            'buku.id',
-            '=',
-            'peminjaman.buku_id'
-        )
-        ->select(
-            'anggota.nama',
-            'buku.judul',
-            'peminjaman.tanggal_pinjam'
-        )
+public function innerJson()
+{
+    $data = DB::table('peminjaman')
+        ->join('anggota', 'anggota.id', '=', 'peminjaman.anggota_id')
+        ->join('buku', 'buku.id', '=', 'peminjaman.buku_id')
+        ->select('anggota.nama', 'buku.judul', 'peminjaman.tanggal_pinjam')
         ->get();
 
-        return view('join.inner', compact('data'));
-    }
+    return response()->json($data);
+}
 
-    // 2. LEFT JOIN
-    public function left()
-    {
-        $data = Anggota::leftJoin(
-            'peminjaman',
-            'anggota.id',
-            '=',
-            'peminjaman.anggota_id'
-        )
-        ->select(
-            'anggota.nama',
-            'peminjaman.tanggal_pinjam'
-        )
+public function leftJson()
+{
+    $data = DB::table('anggota')
+        ->leftJoin('peminjaman', 'anggota.id', '=', 'peminjaman.anggota_id')
+        ->leftJoin('buku', 'buku.id', '=', 'peminjaman.buku_id')
+        ->select('anggota.nama', 'buku.judul', 'peminjaman.tanggal_pinjam')
         ->get();
 
-        return view('join.left', compact('data'));
-    }
+    return response()->json($data);
+}
 
-    // 3. RELASI ELOQUENT
-    public function relasi()
-    {
-        $data = Peminjaman::with(['anggota', 'buku'])->get();
+public function rightJson()
+{
+    $data = DB::table('peminjaman')
+        ->rightJoin('buku', 'buku.id', '=', 'peminjaman.buku_id')
+        ->leftJoin('anggota', 'anggota.id', '=', 'peminjaman.anggota_id')
+        ->select('buku.judul', 'anggota.nama', 'peminjaman.tanggal_pinjam')
+        ->get();
 
-        return view('join.relasi', compact('data'));
-    }
+    return response()->json($data);
+}
 
-    // 4. HAS
-    public function aktif()
-    {
-        $data = Anggota::has('peminjaman')->get();
+public function aktifJson()
+{
+    $data = DB::table('peminjaman')
+        ->join('anggota', 'anggota.id', '=', 'peminjaman.anggota_id')
+        ->join('buku', 'buku.id', '=', 'peminjaman.buku_id')
+        ->whereNull('peminjaman.tanggal_kembali')
+        ->select('anggota.nama', 'buku.judul', 'peminjaman.tanggal_pinjam')
+        ->get();
 
-        return view('join.aktif', compact('data'));
-    }
+    return response()->json($data);
+}
 
-    // 5. WITHCOUNT
-    public function jumlah()
-    {
-        $data = Anggota::withCount('peminjaman')->get();
+public function jumlahJson()
+{
+    $data = DB::table('anggota')
+        ->leftJoin('peminjaman', 'anggota.id', '=', 'peminjaman.anggota_id')
+        ->select('anggota.id', 'anggota.nama', DB::raw('COUNT(peminjaman.id) as jumlah_pinjam'))
+        ->groupBy('anggota.id', 'anggota.nama')
+        ->get();
 
-        return view('join.jumlah', compact('data'));
-    }
+    return response()->json($data);
+}
 }
